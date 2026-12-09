@@ -1,3 +1,5 @@
+> Sent by email on 2026-12-09 (to all three authors). The body below was sent as plain text without code formatting; wording and numbers are identical.
+
 To: wzhang64@mit.edu
 Cc: amins@mit.edu, georgiap@mit.edu
 Subject: Reproduction of RCIF (arXiv 2611.02086): validation weighting in Table 1, Shortest Path
