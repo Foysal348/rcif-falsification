@@ -1,53 +1,109 @@
-# RCIF Falsification Study (arXiv 2611.02086, NeurIPS 2026)
+# Does RCIF really beat its baseline? A falsification study of arXiv 2611.02086
 
-This is a reproduction and falsification study of the Table 1 (Shortest Path) claim in *Reduced Cost Influence Functions for Predict-then-Optimize under Noisy Data* (Zhang, Amin, Perakis).
+**Paper:** *Reduced Cost Influence Functions for Predict-then-Optimize under Noisy Data*. W. Zhang, S. Amin, G. Perakis. NeurIPS 2026, main conference poster.
+[arXiv](https://arxiv.org/abs/2611.02086) · [OpenReview](https://openreview.net/forum?id=CiBySOXzK9) · [authors' code](https://github.com/william-zhang64/Reduced-Cost-Influence-Functions)
 
-## Result in one paragraph
+**Status:** complete for Table 1 (Shortest Path). Authors contacted on 2026-12-09; no response yet.
 
-The authors' code reproduces their shipped results exactly with gurobipy 13.0.4: max error 5e-12 on all 50 shipped seeds. As shipped, RCIF beats the SPO Influence Weight baseline (p = 0.042, 100 seeds). The code does not follow the protocol stated in the paper, though. Only RCIF gives the clean validation points the maximum training weight; the baseline gets weight 1.0. When both methods follow the paper's stated rule, the advantage disappears (p = 0.84, equivalent within ±0.015), which meets the claim card's falsification criterion (b). With the entering-direction rule as written in the paper, RCIF does significantly worse. Full details, numbers and caveats are in [REPORT.md](REPORT.md).
+---
+
+## Why this repository exists
+
+This is an entry to the **NeurIPS 2026 ML Intern Reproductions Hackathon (Best Falsification Award)**. Each entry takes one published claim and tests it as hard as possible, under the authors' own protocol. It then reports whether the claim survives, and why.
+
+**The claim tested.** On the shortest-path benchmark (Table 1), the paper's method RCIF ("Iterative Exp. Directed") reaches lower decision regret than the closest baseline, SPO Influence Weight. That baseline uses the same data and the same influence machinery and differs only in the scoring direction. The paper reports the gap as statistically significant over 100 seeds.
+
+**The pre-agreed falsification test (claim card).** The claim counts as falsified if, over 100 seeds, the paired test of RCIF against SPO Influence Weight is not significant.
+
+## What we found
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Can the authors' numbers be reproduced? | **Yes, exactly.** gurobipy 13.0.4 matches their shipped results to within 5e-12 on all 50 shipped seeds. | `results/shipped_match.csv` |
+| Does RCIF beat SPO when the code is run as shipped? | **Yes**, narrowly: p = 0.042 on seeds 0–99. | `results/summary.csv` |
+| Does the code follow the paper's stated protocol? | **No.** The paper (p. 8) gives every method's validation points the maximum training weight. The code does this for RCIF only, and gives SPO weight 1.0. | `rcif/methods.py:53` vs `:75` |
+| Does RCIF beat SPO under the paper's stated protocol? | **No.** p = 0.84 on seeds 0–99; equivalent within ±0.015. | `results/summary.csv` (V2) |
+| What if RCIF uses the direction rule written in the paper (argmin, p. 5)? | RCIF becomes **significantly worse** than SPO (p < 0.001). | `results/summary.csv` (V3) |
+| Was the "100 seeds" in Table 1 actually run? | **No.** The column is built from 50 seeds. | `rcif/configs.py`, shipped CSV |
+
+**Bottom line.**
+- The numbers in the paper are genuine.
+- Its advantage over SPO Influence Weight does not hold under the protocol the paper describes. The advantage comes from giving only RCIF extra weight on the clean validation set.
+- Under that described protocol, the claim card's falsification condition is met.
+- RCIF's large gain over plain unweighted training is real and is unaffected.
+
+**Please read these caveats before citing the verdict:**
+- Our preregistered primary test was the as-shipped code, and on that test the claim holds.
+- We judged afterwards that the paper's stated protocol is the setting the claim refers to. Both results are reported in full.
+- Only the Shortest Path column of Table 1 was tested.
+
+See [REPORT.md](REPORT.md) for the full analysis.
+
+## How the study was done
+
+1. **Exact reproduction first.** We ran the authors' code unmodified and required a bit-level match with their published raw results before trying anything else.
+2. **Controlled variants.** We changed one thing at a time, without editing the authors' repository:
+   - **V1:** both methods give validation points weight 1.0.
+   - **V2:** both give the maximum of their own training weights. This is the paper's stated rule.
+   - **V3:** V2, plus the paper's argmin direction for RCIF.
+3. **200 seeds, two solver versions.** Seeds 0–99 (the paper's 100) plus 100–199, on gurobipy 13.0.4 and 14.0.0. Tests: Wilcoxon signed-rank, paired-t 95% CI, and TOST equivalence.
+4. **Blind, independent replication.** The final code was written by a separate agent that saw only the paper's repository and a neutral brief ([docs/BLIND_BRIEF.md](docs/BLIND_BRIEF.md)). It found the weighting asymmetry on its own.
+5. **Errors disclosed.** Earlier internal versions of this study contained a mistake, which the blind replication caught. What was withdrawn is listed in [docs/CORRECTIONS.md](docs/CORRECTIONS.md).
 
 ## Repository layout
 
 ```
-README.md            this file
-REPORT.md            full report: verdict, results, root cause, limitations
-requirements.txt     pinned environment (gurobipy 13.0.4)
+README.md              overview (this file)
+REPORT.md              full report: verdict, all numbers, root cause, limitations
+requirements.txt       pinned environment (gurobipy 13.0.4)
+LICENSE                MIT
 docs/
-  PREREGISTRATION.md decision rules written before the confirmatory runs
-  BLIND_BRIEF.md     the only instructions the independent replicator received
-  CORRECTIONS.md     errors in our earlier internal analyses, and what was withdrawn
-  AUTHOR_NOTE.md     message sent to the authors before publication
-  SOURCES.md         paper passages, OpenReview, code, and other public sources
+  PREREGISTRATION.md   decision rules fixed before the confirmatory runs
+  BLIND_BRIEF.md       the only instructions the independent replicator received
+  CORRECTIONS.md       mistakes in earlier internal versions, and what was withdrawn
+  AUTHOR_NOTE.md       message sent to the authors
+  SOURCES.md           paper passages and public sources used
 scripts/
-  run_seed.py        one (environment, seed) job: AS_SHIPPED + variants V1-V3
-  variants.py        V1/V2 validation weighting, V3 argmin rule (authors' repo untouched)
-  run_all.sh         all 200 seeds x 2 environments, 8 in parallel, resumable
-  analyze.py         merges per-seed CSVs and computes Wilcoxon, paired-t CI, TOST
-  check_shipped.py   compares AS_SHIPPED results with the authors' shipped CSV
-  shim_pyepo/        verbatim PyEPO 1.1.1 code (MIT), used when torch is unavailable
-  shim_torch/        import-only stub; the linear model never calls torch
+  run_seed.py          one (solver version, seed) job: as-shipped run + variants V1-V3
+  variants.py          the variants; the authors' repository is never modified
+  run_all.sh           all 200 seeds x 2 solver versions, 8 in parallel, resumable
+  analyze.py           merges results; Wilcoxon, paired-t CI, TOST
+  check_shipped.py     exact-reproduction check against the authors' shipped CSV
+  shim_pyepo/          verbatim PyEPO 1.1.1 code (MIT), for environments without torch
+  shim_torch/          import-only stub; the linear model never calls torch
 results/
-  raw_regret.csv     every regret: env, run, seed, method, regret (3,600 rows)
-  summary.csv        statistics per environment x run x seed range
-  shipped_match.csv  max |ours - shipped| per method (exact reproduction check)
+  raw_regret.csv       every result: env, run, seed, method, regret (3,600 rows)
+  summary.csv          statistics per solver version x run x seed range
+  shipped_match.csv    max |ours - shipped| per method
 ```
 
 ## Reproduce
 
+You need Python 3.12 and a CPU; no GPU. The free pip licence of gurobipy is enough.
+
 ```bash
+git clone https://github.com/Foysal348/rcif-falsification && cd rcif-falsification
 git clone https://github.com/william-zhang64/Reduced-Cost-Influence-Functions external/RCIF
 git -C external/RCIF checkout 3b80d92
-python -m venv .venv13 && .venv13/Scripts/pip install -r requirements.txt     # Linux/macOS: .venv13/bin/pip
 
-PY13=.venv13/Scripts/python PY14=/path/to/python-with-gurobipy-14.0.0 bash scripts/run_all.sh
-python scripts/analyze.py          # -> results/raw_regret.csv, results/summary.csv
-python scripts/check_shipped.py    # -> results/shipped_match.csv
+python -m venv .venv13
+.venv13/bin/pip install -r requirements.txt        # Windows: .venv13\Scripts\pip
+
+# Quick check (about 1 minute): one seed, compare with the authors' shipped value
+.venv13/bin/python scripts/run_seed.py E13 0 AS_SHIPPED
+
+# Full study (about 2 hours on an 8-thread laptop)
+PY13=.venv13/bin/python PY14=/path/to/python-with-gurobipy-14.0.0 bash scripts/run_all.sh
+python scripts/analyze.py          # writes results/raw_regret.csv and results/summary.csv
+python scripts/check_shipped.py    # writes results/shipped_match.csv
 ```
 
-Runtime is about 2 hours on an 8-thread laptop CPU, and no GPU is needed. To run only the primary environment, drop the `E14` jobs from `run_all.sh`. The free pip licence of gurobipy is enough for this problem size.
+To run only the primary solver version, remove `E14` from the loop in `scripts/run_all.sh`.
 
 ## Licence and credit
 
-- Analysis code in this repository: MIT.
-- The study runs the authors' RCIF code (MIT, © 2026 william-zhang64) unmodified, from `external/RCIF`.
-- `scripts/shim_pyepo` holds PyEPO code (MIT, Bo Tang).
+- The analysis code in this repository is released under MIT ([LICENSE](LICENSE)).
+- The authors' RCIF code (MIT, © 2026 william-zhang64) is run unmodified and is not redistributed here.
+- `scripts/shim_pyepo` contains PyEPO code (MIT, Bo Tang); see its NOTICE.
+
+All credit for RCIF belongs to its authors, who released clean, complete code that made an exact reproduction possible. This study is about one comparison in the paper, not about the method as a whole.
