@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCIF falsification (arXiv 2611.02086)</title>
+<style>
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+  h1 { font-size: 1.6rem; margin-bottom: .3rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; }
+  th, td { border: 1px solid #d0d7de; padding: .4rem .6rem; text-align: left; }
+  th { background: #f6f8fa; }
+  .verdict { background: #fff4e5; border-left: 4px solid #d97706; padding: .7rem 1rem; }
+  code { background: #f6f8fa; padding: .1rem .3rem; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Does RCIF really beat its baseline?</h1>
+<p>A falsification study of <a href="https://arxiv.org/abs/2611.02086">arXiv 2611.02086</a>, <em>Reduced Cost Influence Functions for Predict-then-Optimize under Noisy Data</em> (NeurIPS 2026).</p>
+
+<div class="verdict"><strong>Verdict: falsified under the paper's stated protocol.</strong>
+The paper (p. 8) says every method that uses training data gives validation points "the maximum weight given to any training point".
+The code does this only for RCIF; the closest baseline, SPO Influence Weight, gets weight 1.0. With the stated protocol applied to both, RCIF's advantage is not significant.
+As shipped, the code does support the claim, and that was my preregistered primary test.</div>
+
+<table>
+<tr><th>Table 1, Shortest Path (mean regret)</th><th>RCIF</th><th>SPO Infl. Weight</th><th>Gap</th><th>Paired test</th></tr>
+<tr><td>Paper</td><td>0.9437</td><td>0.9560</td><td>0.0123</td><td>p &lt; 0.048</td></tr>
+<tr><td>As shipped, seeds 0–199</td><td>0.9341</td><td>0.9455</td><td>0.0114</td><td>p = 0.0001</td></tr>
+<tr><td>Stated protocol, seeds 0–99</td><td>0.9424</td><td>0.9445</td><td>0.0021</td><td>p = 0.84</td></tr>
+<tr><td>Stated protocol, seeds 0–199</td><td>0.9341</td><td>0.9382</td><td>0.0041</td><td>p = 0.27</td></tr>
+</table>
+
+<p>Script that shows the problem: <code>falsify/show_bug.py</code> (about 2 minutes on a CPU).
+Full analysis: <code>REPORT.md</code>. Overview and reproduction steps: <code>README.md</code>. All files are in the <em>Files</em> tab of this Space.</p>
+</body>
+</html>

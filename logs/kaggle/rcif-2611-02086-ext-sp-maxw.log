@@ -1,0 +1,20 @@
+[{"stream_name":"stderr","time":7.216775086,"data":"/kaggle/src/script.py:6: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":7.216831765,"data":"  tarfile.open(fileobj=io.BytesIO(base64.b64decode(B64)),mode=\"r:gz\").extractall(\"src\")\n"}
+,{"stream_name":"stdout","time":63.029940042,"data":"done 0\n"}
+,{"stream_name":"stdout","time":311.120649641,"data":"done 20\n"}
+,{"stream_name":"stdout","time":559.73140314,"data":"done 40\n"}
+,{"stream_name":"stdout","time":809.235302105,"data":"done 60\n"}
+,{"stream_name":"stdout","time":1061.143501526,"data":"done 80\n"}
+,{"stream_name":"stdout","time":1311.017015513,"data":"done 100\n"}
+,{"stream_name":"stdout","time":1565.277430774,"data":"done 120\n"}
+,{"stream_name":"stdout","time":1813.053111783,"data":"done 140\n"}
+,{"stream_name":"stdout","time":2062.980842264,"data":"done 160\n"}
+,{"stream_name":"stdout","time":2320.428768984,"data":"done 180\n"}
+,{"stream_name":"stdout","time":2526.346096628,"data":"rows 1200 fails [] versions (13, 0, 4) 2.1.3\n"}
+,{"stream_name":"stderr","time":2529.250243473,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2529.250284155,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2529.621195937,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2529.621228072,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2530.56889294,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2531.888633585,"data":"[NbConvertApp] Writing 304066 bytes to __results__.html\n"}
+]

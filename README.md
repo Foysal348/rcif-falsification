@@ -1,3 +1,16 @@
+---
+title: RCIF falsification (arXiv 2611.02086)
+emoji: 🔍
+colorFrom: indigo
+colorTo: gray
+sdk: static
+pinned: false
+license: mit
+tags:
+  - arxiv:2611.02086
+  - neurips-2026
+---
+
 # Does RCIF really beat its baseline? A falsification study of arXiv 2611.02086
 
 **Paper:** *Reduced Cost Influence Functions for Predict-then-Optimize under Noisy Data*. W. Zhang, S. Amin, G. Perakis. NeurIPS 2026, main conference poster.
@@ -14,6 +27,23 @@ This is an entry to the **NeurIPS 2026 ML Intern Reproductions Hackathon (Best F
 **The claim tested.** On the shortest-path benchmark (Table 1), the paper's method RCIF ("Iterative Exp. Directed") reaches lower decision regret than the closest baseline, SPO Influence Weight. That baseline uses the same data and the same influence machinery and differs only in the scoring direction. The paper reports the gap as statistically significant over 100 seeds.
 
 **The pre-agreed falsification test (claim card).** The claim counts as falsified if, over 100 seeds, the paired test of RCIF against SPO Influence Weight is not significant.
+
+## Verdict: falsified (under the paper's stated protocol)
+
+The claim does not hold under the setup the paper describes. The as-shipped code does support it, and that was my preregistered primary test. Both are reported below.
+
+**Kind of problem:** the result doesn't hold under the paper's own setup.
+**Script that shows it:** [`falsify/show_bug.py`](falsify/show_bug.py). It runs about 2 minutes on a CPU (3 live seeds plus the full 200-seed statistics).
+
+### Paper vs my numbers (Table 1, Shortest Path, mean test regret; lower is better)
+
+| | RCIF (Iterative Exp. Directed) | SPO Influence Weight | Gap | Paired test |
+|---|---|---|---|---|
+| Paper (Table 1; caption says 100 seeds, values are 50-seed means) | 0.9437 | 0.9560 | 0.0123 | "p < 0.048 for all methods" |
+| Mine, as shipped, seeds 0–49 (authors' CSV reproduced to 5e-12) | 0.9437 | 0.9560 | 0.0123 | Wilcoxon p = 0.048 |
+| Mine, as shipped, seeds 0–199 (preregistered primary) | 0.9341 | 0.9455 | 0.0114 | p = 0.0001 |
+| Mine, paper's stated protocol (V2), seeds 0–99 | 0.9424 | 0.9445 | 0.0021 | p = 0.84 |
+| Mine, paper's stated protocol (V2), seeds 0–199 | 0.9341 | 0.9382 | 0.0041 [95% CI −0.0009, +0.0092] | p = 0.27 |
 
 ## What I found
 
@@ -64,6 +94,11 @@ docs/
   CORRECTIONS.md       mistakes in earlier internal versions, and what was withdrawn
   AUTHOR_NOTE.md       message sent to the authors
   SOURCES.md           paper passages and public sources used
+falsify/
+  show_bug.py          the script that shows the problem (entry point, about 2 minutes on a CPU)
+logs/
+  local/               per-seed logs of the 200-seed x 2-solver study
+  kaggle/              logs of the robustness runs on Kaggle CPU kernels
 scripts/
   run_seed.py          one (solver version, seed) job: as-shipped run + variants V1-V3
   variants.py          the variants; the authors' repository is never modified
@@ -94,8 +129,8 @@ git -C external/RCIF checkout 3b80d92
 python -m venv .venv13
 .venv13/bin/pip install -r requirements.txt        # Windows: .venv13\Scripts\pip
 
-# Quick check (about 1 minute): one seed, compare with the authors' shipped value
-.venv13/bin/python scripts/run_seed.py E13 0 AS_SHIPPED
+# Quick check (about 2 minutes): shows the problem on 3 live seeds, plus the 200-seed statistics
+.venv13/bin/python falsify/show_bug.py
 
 # Full study (about 2 hours on an 8-thread laptop)
 PY13=.venv13/bin/python PY14=/path/to/python-with-gurobipy-14.0.0 bash scripts/run_all.sh
