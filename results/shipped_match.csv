@@ -1,0 +1,7 @@
+env,method,seeds_compared,max_abs_diff,reproduces_shipped
+E13,Iterative Exp. Directed,50,3.3522074005531977e-12,True
+E13,SPO Influence Weight,50,4.3158809859278335e-12,True
+E13,Unweighted,50,4.639622019908529e-12,True
+E14,Iterative Exp. Directed,50,0.06760814454088249,False
+E14,SPO Influence Weight,50,4.3158809859278335e-12,True
+E14,Unweighted,50,4.639622019908529e-12,True
