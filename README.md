@@ -3,7 +3,7 @@
 **Paper:** *Reduced Cost Influence Functions for Predict-then-Optimize under Noisy Data*. W. Zhang, S. Amin, G. Perakis. NeurIPS 2026, main conference poster.
 [arXiv](https://arxiv.org/abs/2611.02086) · [OpenReview](https://openreview.net/forum?id=CiBySOXzK9) · [authors' code](https://github.com/william-zhang64/Reduced-Cost-Influence-Functions)
 
-**Status:** complete for Table 1 (Shortest Path). Authors contacted on 2026-12-09; no response yet.
+**Status:** complete for Table 1 (Shortest Path, Random LP) and Table 2 corruption rates 0.1–0.5. Authors contacted on 2026-12-09; no response yet.
 
 ---
 
@@ -19,23 +19,24 @@ This is an entry to the **NeurIPS 2026 ML Intern Reproductions Hackathon (Best F
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Can the authors' numbers be reproduced? | **Yes, exactly.** gurobipy 13.0.4 matches their shipped results to within 5e-12 on all 50 shipped seeds. | `results/shipped_match.csv` |
-| Does RCIF beat SPO when the code is run as shipped? | **Yes**, narrowly: p = 0.042 on seeds 0–99. | `results/summary.csv` |
-| Does the code follow the paper's stated protocol? | **No.** The paper (p. 8) gives every method's validation points the maximum training weight. The code does this for RCIF only, and gives SPO weight 1.0. | `rcif/methods.py:53` vs `:75` |
-| Does RCIF beat SPO under the paper's stated protocol? | **No.** p = 0.84 on seeds 0–99; equivalent within ±0.015. | `results/summary.csv` (V2) |
-| What if RCIF uses the direction rule written in the paper (argmin, p. 5)? | RCIF becomes **significantly worse** than SPO (p < 0.001). | `results/summary.csv` (V3) |
-| Was the "100 seeds" in Table 1 actually run? | **No.** The column is built from 50 seeds. | `rcif/configs.py`, shipped CSV |
+| Can the authors' numbers be reproduced? | **Yes, exactly.** gurobipy 13.0.4 matches their shipped results to within 5e-12 on all 50 shipped seeds, for the three methods compared (RCIF, SPO, Unweighted). | `results/shipped_match.csv` |
+| Does RCIF beat SPO when the code is run as shipped? (my preregistered test) | **Yes.** p = 0.0001 on seeds 0–199 (p = 0.042 on seeds 0–99). The claim is supported under my preregistration. | `results/summary.csv` |
+| Does the code follow the paper's stated protocol? | **No.** The paper (p. 8) gives the validation points of every method that uses training data the maximum training weight. The code does this for RCIF only, and gives SPO weight 1.0. | `rcif/methods.py:53` vs `:75` |
+| Does RCIF beat SPO under the paper's stated protocol? | **No significant advantage.** p = 0.84 on seeds 0–99, p = 0.27 on 0–199. The 95% CI upper bound (+0.009) is below the paper's gap (0.012). | `results/summary.csv` (V2) |
+| What if RCIF uses the argmin direction rule described in the paper (p. 5)? | RCIF becomes **significantly worse** than SPO on shortest path (p < 0.001). | `results/summary.csv` (V3) |
+| Was the "100 seeds" in the Table 1 caption actually run? | **No.** The values are 50-seed means; App. B.1 of the paper correctly says 50. | `rcif/configs.py`, shipped CSV |
 
 **Bottom line.**
 - The numbers in the paper are genuine.
-- Its advantage over SPO Influence Weight does not hold under the protocol the paper describes. The advantage comes from giving only RCIF extra weight on the clean validation set.
-- Under that described protocol, the claim card's falsification condition is met.
+- As shipped, RCIF beats SPO Influence Weight, and my preregistered test supports the claim.
+- Most of that advantage (about two-thirds on Table 1 SP) comes from giving only RCIF extra weight on the clean validation set, against the protocol the paper describes. Under that described protocol the advantage is not significant, so the claim card's condition (b) is met. This is a post-hoc finding.
+- The pattern holds on Random LP and corruption rates 0.3 and 0.5. At corruption rate 0.1, RCIF keeps part of its advantage; this is weak evidence and does not survive a multiple-comparison adjustment (see REPORT.md, Section 6).
 - RCIF's large gain over plain unweighted training is real and is unaffected.
 
 **Please read these caveats before citing the verdict:**
-- My preregistered primary test was the as-shipped code, and on that test the claim holds.
+- My preregistered primary test was the as-shipped code; on it the claim holds, so the formal falsification strength under my preregistration is NONE.
 - I judged afterwards that the paper's stated protocol is the setting the claim refers to. Both results are reported in full.
-- Only the Shortest Path column of Table 1 was tested.
+- The NN upstream column of Table 1 was not tested.
 
 See [REPORT.md](REPORT.md) for the full analysis.
 
@@ -69,12 +70,16 @@ scripts/
   run_all.sh           all 200 seeds x 2 solver versions, 8 in parallel, resumable
   analyze.py           merges results; Wilcoxon, paired-t CI, TOST
   check_shipped.py     exact-reproduction check against the authors' shipped CSV
+  run_extended.py      robustness runs: Random LP, corruption rates, variants V4-V6
+  analyze_extended.py  merges Kaggle outputs; statistics, Holm adjustment, shipped check
   shim_pyepo/          verbatim PyEPO 1.1.1 code (MIT), for environments without torch
   shim_torch/          import-only stub; the linear model never calls torch
 results/
   raw_regret.csv       every result: env, run, seed, method, regret (3,600 rows)
   summary.csv          statistics per solver version x run x seed range
   shipped_match.csv    max |reproduced - shipped| per method
+  extended_raw.csv     robustness results: setting, run, seed, method, regret
+  extended_summary.csv robustness statistics per setting x run x seed range
 ```
 
 ## Reproduce
