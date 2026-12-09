@@ -115,3 +115,26 @@ The verification did not run on separate hardware or on the hackathon platform.
 - Earlier internal analyses used a non-faithful LP construction and reached wrong conclusions. See `docs/CORRECTIONS.md`.
 - Authors contacted on 2026-12-09 (`docs/AUTHOR_NOTE.md`). No response yet.
 - Hackathon eligibility for this paper is unconfirmed.
+
+## Robustness checks (Kaggle, gurobipy 13.0.4, numpy 2.x)
+
+I ran three extra tests: the Random LP column of Table 1, the Table 2 shortest-path corruption rates (0.1, 0.3, 0.5), and three alternative readings of "maximum weight" (V4: SPO validation weight copies RCIF's per-refit schedule; V5/V6: both methods use a fixed weight of 2.0/3.0). Raw data: `results/extended_raw.csv`; summary: `results/extended_summary.csv`; script: `scripts/analyze_extended.py`.
+
+**Fidelity.** Every AS_SHIPPED run matches the authors' shipped CSVs to ≤5e-12 on the overlapping seeds, and V4's RCIF matches my E13 run exactly, so numpy 2.x did not change results.
+
+RCIF − SPO mean regret (negative = RCIF better), Wilcoxon p:
+
+| Setting | As shipped | V2 (each method's own max weight) |
+|---|---|---|
+| Random LP (100 seeds) | −0.0058, p=0.090 | +0.0066, p=0.15 |
+| SP corruption 0.1 | −0.0127, p=0.0004 | **−0.0086, p=0.025** |
+| SP corruption 0.3 | −0.0083, p=0.076 | +0.0025, p=0.46 |
+| SP corruption 0.5 | −0.0106, p=0.050 | −0.0014, p=0.83 |
+
+| Alternative reading on Table 1 SP (200 seeds) | RCIF − SPO, p |
+|---|---|
+| V4 SPO follows RCIF's weight schedule | +0.0015, p=0.43 |
+| V5 both weight 2.0 | +0.0003, p=0.74 |
+| V6 both weight 3.0 | +0.0038, p=0.039 (SPO better) |
+
+**Reading.** In every setting, equalising the validation weight shrinks or reverses RCIF's advantage, which supports D1 as a general mechanism. Under every alternative reading of "maximum weight" the Table 1 advantage disappears. One honest exception: at corruption rate 0.1, RCIF still beats SPO under V2 (p=0.025, about two-thirds of the as-shipped gap), so there RCIF's advantage is not fully explained by the weighting asymmetry. The argmin variant (V3) makes RCIF worse in all four settings.
