@@ -1,7 +1,9 @@
+> Local paths replaced with placeholders for publication; otherwise verbatim as given to the replicator on 2026-12-09.
+
 # Independent replication brief: RCIF (arXiv 2611.02086), Shortest Path
 
 You are an independent replicator. Write your own runner and analysis from scratch. Do not read or reuse any other files in the parent project folder: no other `rcif_*`, `v0*`, `work/exp_*` or `kaggle_*` folders, and no reports. Only these sources are allowed:
-- the authors' repository (read-only), at `D:\Hugging Face\NeurIPS 2026 Best Falsification Research\work\repos\RCIF`, commit 3b80d92;
+- the authors' repository (read-only), at `<local clone>/RCIF`, commit 3b80d92;
 - this brief;
 - your own outputs.
 
@@ -23,7 +25,7 @@ Claim-card criterion: the claim is falsified if, over 100 seeds in the same sett
 
 ## Environments (both required)
 - E14: the system Python, `python`, which has gurobipy 14.0.0.
-- E13: `D:\DevCache\Temp\claude\s\937997240700\scratchpad\lic13.0.4\Scripts\python.exe`, which has gurobipy 13.0.4 and numpy 1.26.4.
+- E13: `<venv-gurobi13>/python`, which has gurobipy 13.0.4 and numpy 1.26.4.
 
 The environments may lack torch or pyepo. If an import fails, provide the smallest shim that lets the authors' code run, and document exactly what you shimmed. If you replace any data-generation function, verify that the "Unweighted" regrets are identical to the unshimmed path on at least 2 seeds, or explain why that check is impossible.
 
@@ -37,7 +39,7 @@ The environments may lack torch or pyepo. If an import fails, provide the smalle
    For each variant, report what you changed (file and function) and why it implements the description above.
 
 ## Report back
-- Raw per-seed CSVs: columns `env, run, seed, method, regret`. Save them under `D:\Hugging Face\NeurIPS 2026 Best Falsification Research\rcif_blind\out\`.
+- Raw per-seed CSVs: columns `env, run, seed, method, regret`. Save them under `<work dir>/out/`.
 - For each environment, each run, and each seed range (0..99, 100..199, 0..199), report:
   - mean regret per method;
   - the paired difference SPO − RCIF, with its 95% paired-t CI;

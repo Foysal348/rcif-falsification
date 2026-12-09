@@ -6,7 +6,7 @@ Dear Dr. Zhang, Prof. Amin and Prof. Perakis,
 
 Congratulations on the NeurIPS 2026 acceptance. I am reproducing "Reduced Cost Influence Functions for Predict-then-Optimize under Noisy Data" for a reproduction study. Your public repository (commit 3b80d92) made this easy. Thank you for releasing it.
 
-I'm writing before publishing, so you have a chance to correct anything I've misunderstood.
+The full study (code, per-seed results and report) is at https://github.com/Foysal348/rcif-falsification. I'm writing to you directly so you can correct anything I've misunderstood, and I will update the report with your answer.
 
 1. Exact reproduction. Setup: gurobipy 13.0.4 and your repository code, unmodified. pyepo could not be installed in that environment, so I used the pyepo 1.1.1 `genData` and `shortestPathModel` code verbatim.
 
@@ -26,7 +26,7 @@ I'm writing before publishing, so you have a chance to correct anything I've mis
 
 4. Entering direction. For incorrect validation points, Section 5.1.2 (p. 5) defines k* as the argmin of the normalized margin s_k(ĉ_v, B_v)/‖δ(B_v, k)‖ over the true-cost-violating directions. `LPSolution.entering_direction` (`rcif/lp.py:38-42`) builds that same candidate set but returns `ks[-1]`, which is the last index rather than the argmin. When I implement the argmin, RCIF's Shortest Path regret increases. Seeds 0–99, gurobipy 13.0.4, both methods using their own maximum weight for validation: 0.9577 vs SPO 0.9445, p < 0.001. Am I reading the argmin correctly?
 
-I've attached per-seed CSVs and scripts. I'm happy to share anything else or rerun under settings you suggest. I'll include any response you send, or any correction, in the write-up.
+Everything can be rerun with `scripts/run_all.sh`; per-seed results are in `results/raw_regret.csv`. I'm happy to rerun under settings you suggest. I'll include any response you send, or any correction, in the write-up.
 
 Best regards,
 Md Foysal Emon Shanto
