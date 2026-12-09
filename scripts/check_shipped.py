@@ -1,8 +1,8 @@
-"""Compare our AS_SHIPPED regrets with the authors' shipped raw CSV (seeds 0-49).
+"""Compare the reproduced AS_SHIPPED regrets with the authors' shipped raw CSV (seeds 0-49).
 
 Usage: python scripts/check_shipped.py
 Reads results/raw_regret.csv and $RCIF_REPO/results/table2_sp_corruption__corruption_rate_0.2_raw.csv
-Writes results/shipped_match.csv: max |ours - shipped| per environment and method.
+Writes results/shipped_match.csv: max |reproduced - shipped| per environment and method.
 """
 import os
 

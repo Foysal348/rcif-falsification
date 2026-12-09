@@ -2,7 +2,7 @@
 
 Two earlier internal versions of this study, v010 (2026-12-06) and v011 (2026-12-09, before blind verification), replaced pyepo's `shortestPathModel` with a hand-written "pure" LP (`make_shortest_path_lp_pure`). That LP builds the same polytope but orders the constraints differently. The shortest-path LPs are degenerate, so Gurobi returned different optimal bases, and that changed the reduced-cost directions RCIF uses.
 
-The error went unnoticed because Unweighted and SPO Influence Weight do not depend on the basis. Those two methods matched the shipped results to 1e-8, and we wrongly took that as validation of the whole pipeline. The three RCIF-family methods (Directed, Exp. Two-Sided, Iterative Exp. Directed) were off by up to 0.076 per seed.
+The error went unnoticed because Unweighted and SPO Influence Weight do not depend on the basis. Those two methods matched the shipped results to 1e-8, and I wrongly took that as validation of the whole pipeline. The three RCIF-family methods (Directed, Exp. Two-Sided, Iterative Exp. Directed) were off by up to 0.076 per seed.
 
 **Claims withdrawn:**
 

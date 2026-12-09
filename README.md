@@ -15,7 +15,7 @@ This is an entry to the **NeurIPS 2026 ML Intern Reproductions Hackathon (Best F
 
 **The pre-agreed falsification test (claim card).** The claim counts as falsified if, over 100 seeds, the paired test of RCIF against SPO Influence Weight is not significant.
 
-## What we found
+## What I found
 
 | Question | Answer | Evidence |
 |---|---|---|
@@ -33,21 +33,21 @@ This is an entry to the **NeurIPS 2026 ML Intern Reproductions Hackathon (Best F
 - RCIF's large gain over plain unweighted training is real and is unaffected.
 
 **Please read these caveats before citing the verdict:**
-- Our preregistered primary test was the as-shipped code, and on that test the claim holds.
-- We judged afterwards that the paper's stated protocol is the setting the claim refers to. Both results are reported in full.
+- My preregistered primary test was the as-shipped code, and on that test the claim holds.
+- I judged afterwards that the paper's stated protocol is the setting the claim refers to. Both results are reported in full.
 - Only the Shortest Path column of Table 1 was tested.
 
 See [REPORT.md](REPORT.md) for the full analysis.
 
 ## How the study was done
 
-1. **Exact reproduction first.** We ran the authors' code unmodified and required a bit-level match with their published raw results before trying anything else.
-2. **Controlled variants.** We changed one thing at a time, without editing the authors' repository:
+1. **Exact reproduction first.** I ran the authors' code unmodified and required a bit-level match with their published raw results before trying anything else.
+2. **Controlled variants.** I changed one thing at a time, without editing the authors' repository:
    - **V1:** both methods give validation points weight 1.0.
    - **V2:** both give the maximum of their own training weights. This is the paper's stated rule.
    - **V3:** V2, plus the paper's argmin direction for RCIF.
 3. **200 seeds, two solver versions.** Seeds 0–99 (the paper's 100) plus 100–199, on gurobipy 13.0.4 and 14.0.0. Tests: Wilcoxon signed-rank, paired-t 95% CI, and TOST equivalence.
-4. **Blind, independent replication.** The final code was written by a separate agent that saw only the paper's repository and a neutral brief ([docs/BLIND_BRIEF.md](docs/BLIND_BRIEF.md)). It found the weighting asymmetry on its own.
+4. **Blind, independent replication.** The final code was written by a separate AI agent (Claude, started with no prior context) that saw only the paper's repository and a neutral brief ([docs/BLIND_BRIEF.md](docs/BLIND_BRIEF.md)). It found the weighting asymmetry on its own.
 5. **Errors disclosed.** Earlier internal versions of this study contained a mistake, which the blind replication caught. What was withdrawn is listed in [docs/CORRECTIONS.md](docs/CORRECTIONS.md).
 
 ## Repository layout
@@ -74,7 +74,7 @@ scripts/
 results/
   raw_regret.csv       every result: env, run, seed, method, regret (3,600 rows)
   summary.csv          statistics per solver version x run x seed range
-  shipped_match.csv    max |ours - shipped| per method
+  shipped_match.csv    max |reproduced - shipped| per method
 ```
 
 ## Reproduce

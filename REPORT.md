@@ -14,12 +14,12 @@
 2. **The code deviates from the stated protocol.**
    - The paper (p. 8) says every training-data method gives validation points "the maximum weight given to any training point". The code does this for RCIF only. SPO Influence Weight gets weight 1.0.
 3. **Under the stated protocol, the claim-card criterion (b) is met.**
-   - The criterion is "paired test vs SPO Influence Weight not significant over 100 seeds". With both methods using max weight we get p = 0.84, and TOST establishes equivalence within ±0.015.
+   - The criterion is "paired test vs SPO Influence Weight not significant over 100 seeds". With both methods using max weight, p = 0.84, and TOST establishes equivalence within ±0.015.
    - The same holds over 200 seeds (p = 0.27).
 4. **The paper's own algorithm makes RCIF worse.**
    - With the entering-direction rule as written in the paper (argmin, p. 5), RCIF loses to SPO: p < 0.001 on every seed range.
 
-**Disclosure.** Our preregistration (`docs/PREREGISTRATION.md`) named the as-shipped code on seeds 0–199 as the primary test. That test supports the claim. It treated the equal-weighting run as a secondary sensitivity analysis that "cannot by itself produce a FALSIFIED verdict". We concluded only afterwards that the paper's stated protocol is the setting the claim refers to, so that the protocol mismatch decides the verdict. We report both results in full and leave the weighting of the two to the reader.
+**Disclosure.** My preregistration (`docs/PREREGISTRATION.md`) named the as-shipped code on seeds 0–199 as the primary test. That test supports the claim. It treated the equal-weighting run as a secondary sensitivity analysis that "cannot by itself produce a FALSIFIED verdict". I concluded only afterwards that the paper's stated protocol is the setting the claim refers to, so that the protocol mismatch decides the verdict. I report both results in full and leave the weighting of the two to the reader.
 
 ## 1. Claim and criterion
 
@@ -104,7 +104,7 @@ All E14 results point the same way (`results/summary.csv`).
 
 ## 6. Independent verification
 
-The `scripts/` were written by a separate agent that had no access to our earlier analyses or conclusions. It worked only from the authors' repository and a blind brief, which did not mention the suspected issues, expected values, or the location of D1/D2 in the code. It found D1 independently.
+The `scripts/` were written by a separate AI agent (Claude, started with no prior context) that had no access to my earlier analyses or conclusions. It worked only from the authors' repository and a blind brief, which did not mention the suspected issues, expected values, or the location of D1/D2 in the code. It found D1 independently.
 
 The verification did not run on separate hardware or on the hackathon platform.
 

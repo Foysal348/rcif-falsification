@@ -22,7 +22,7 @@ For each testable gurobipy version, run SP seeds 0..49 with unmodified code. A v
   - FALSIFIED if mean difference ≤ 0 with p < 0.05 (SPO significantly better), OR TOST with margin ±0.015 establishes equivalence (p < 0.05).
   - Otherwise INCONCLUSIVE (non-significance is NOT falsification).
 - Claim (a) "RCIF beats Unweighted by ≥ ~0.03": FALSIFIED if upper 95% CI of the gain < 0.03.
-- The seeds 0..99 subset is reported but is NOT the decision population (we know it is a favorable subset).
+- The seeds 0..99 subset is reported but is NOT the decision population (I know it is a favorable subset).
 
 ## Phase E — corrected experiment (secondary, explanatory)
 Same seeds 0..199, applying identical validation weight (w.max()) to all weighted methods and corrected argmin direction. Reported as a sensitivity analysis; it cannot by itself produce a FALSIFIED verdict on the paper's claim.

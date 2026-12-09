@@ -1,7 +1,7 @@
 """Run one (environment, seed) job: AS_SHIPPED plus variants V1-V3 on Table 1 Shortest Path.
 
 Usage:  python scripts/run_seed.py <ENV_LABEL> <SEED> [RUNS]
-  ENV_LABEL  free-text label stored in the CSV (we use E13 = gurobipy 13.0.4, E14 = 14.0.0)
+  ENV_LABEL  free-text label stored in the CSV (this study uses E13 = gurobipy 13.0.4, E14 = 14.0.0)
   RUNS       comma list, default AS_SHIPPED,V1,V2,V3
 Env vars:
   RCIF_REPO   path to the authors' repo at commit 3b80d92 (default: ./external/RCIF)
