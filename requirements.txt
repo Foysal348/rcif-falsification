@@ -1,0 +1,8 @@
+# Primary environment (E13) - reproduces the authors' shipped results exactly
+gurobipy==13.0.4
+numpy==1.26.4
+scipy==1.14.1
+pandas==2.2.3
+scikit-learn==1.6.1
+# Optional: pyepo==1.1.1 (needs torch). Not required: scripts/shim_pyepo holds the verbatim pyepo code used.
+# Secondary environment (E14): gurobipy==14.0.0 (does not reproduce the shipped RCIF rows)

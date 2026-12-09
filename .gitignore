@@ -1,0 +1,7 @@
+external/
+results/raw/
+results/logs/
+__pycache__/
+*.pyc
+.venv*/
+venv*/
