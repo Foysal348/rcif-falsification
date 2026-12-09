@@ -1,0 +1,71 @@
+"""Variant fit procedures. The authors' repo is NOT modified; these re-implement the two
+fit functions from rcif/methods.py with only the validation-weight line changed, plus a
+wrapper that swaps LPSolution.entering_direction for the V3 argmin rule."""
+import numpy as np
+from rcif.lp import LPSolution
+from rcif.scoring import rcif_scores, spo_plus_influence_scores
+from rcif.methods import _bind
+
+_ORIG_ENTERING = LPSolution.entering_direction
+
+
+def entering_argmin(self, c_true):
+    """V3: among nonbasic directions with finite margin that c_true violates
+    (delta_k . c_true < 0) -- the same candidate set as the shipped rule -- return the one
+    with the SMALLEST margin s_k/||delta_k|| (shipped code returns the last index ks[-1])."""
+    m = self.margins()
+    ks = np.flatnonzero(np.isfinite(m) & (self.directions @ c_true < 0))
+    return int(ks[np.argmin(m[ks])]) if len(ks) else None
+
+
+def rcif_iter(model, solver, Z_train, y_train, Z_val, y_val, scheme="directed",
+              lam=0.05, n_iter=5, val_weight="max", **extra):
+    """Copy of methods.fit_rcif_exp_iterative; val_weight 'max' (= shipped) or 1.0."""
+    model.fit(Z_train, y_train, warm_start=False)
+    n = len(Z_train)
+    Z, y = np.vstack([Z_train, Z_val]), np.vstack([y_train, y_val])
+    cumulative = np.zeros(n)
+    for _ in range(n_iter):
+        cumulative += rcif_scores(model, solver, Z_train, y_train, Z_val, y_val, scheme=scheme)
+        w = np.exp(lam * cumulative)
+        w = w / w.sum() * n
+        vw = w.max() if val_weight == "max" else float(val_weight)
+        model.fit(Z, y, sample_weight=np.concatenate([w, np.full(len(Z_val), vw)]))
+    return model
+
+
+def spo_infl(model, solver, Z_train, y_train, Z_val, y_val, lr=0.01, n_iter=5,
+             val_weight=1.0, **extra):
+    """Copy of methods.fit_spo_influence; val_weight 1.0 (= shipped) or 'max'."""
+    model.fit(Z_train, y_train, warm_start=False)
+    n = len(Z_train)
+    Z, y = np.vstack([Z_train, Z_val]), np.vstack([y_train, y_val])
+    w = np.ones(n)
+    for _ in range(n_iter):
+        d = spo_plus_influence_scores(model, solver, Z_train, y_train, Z_val, y_val)
+        w = np.maximum(w - lr * d, 0.0)
+        w = w / w.sum() * n if w.sum() > 0 else np.ones(n)
+        vw = w.max() if val_weight == "max" else float(val_weight)
+        model.fit(Z, y, sample_weight=np.concatenate([w, np.full(len(Z_val), vw)]))
+    return model
+
+
+def with_argmin(fn):
+    def wrapped(*a, **k):
+        LPSolution.entering_direction = entering_argmin
+        try:
+            return fn(*a, **k)
+        finally:
+            LPSolution.entering_direction = _ORIG_ENTERING
+    return wrapped
+
+
+def variant_methods():
+    return {
+        "V1": {"Iterative Exp. Directed": _bind(rcif_iter, val_weight=1.0),
+               "SPO Influence Weight": _bind(spo_infl, val_weight=1.0)},
+        "V2": {"Iterative Exp. Directed": _bind(rcif_iter, val_weight="max"),
+               "SPO Influence Weight": _bind(spo_infl, val_weight="max")},
+        "V3": {"Iterative Exp. Directed": with_argmin(_bind(rcif_iter, val_weight="max")),
+               "SPO Influence Weight": _bind(spo_infl, val_weight="max")},
+    }
