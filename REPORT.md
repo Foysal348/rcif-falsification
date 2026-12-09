@@ -83,7 +83,7 @@ All E14 results point the same way (`results/summary.csv`).
 
 | Criterion | As shipped | Paper's stated protocol (V2) |
 |---|---|---|
-| (a) RCIF − Unweighted < 0.03 | No (0.058) | Not applicable (Unweighted not rerun) |
+| (a) RCIF − Unweighted < 0.03 | No (0.058) | No (0.058). Unweighted gives every point weight 1, so its maximum is already 1 and the p. 8 rule leaves it unchanged; V2 RCIF is identical to shipped RCIF. |
 | (b) Not significant vs SPO | No (p = 0.042) | **Yes (p = 0.84; equivalent)** |
 | (c) SPO lower mean | No | No |
 
