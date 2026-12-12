@@ -33,6 +33,7 @@ This is an entry to the **NeurIPS 2026 ML Intern Reproductions Hackathon (Best F
 The claim does not hold under the setup the paper describes. The as-shipped code does support it, and that was my preregistered primary test. Both are reported below.
 
 **Kind of problem:** the result doesn't hold under the paper's own setup.
+**Agent trace:** [Foysal348/rcif-falsification-trace](https://huggingface.co/datasets/Foysal348/rcif-falsification-trace) (raw Claude Code session; personal data redacted).
 **Script that shows it:** [`falsify/show_bug.py`](falsify/show_bug.py). It runs about 2 minutes on a CPU (3 live seeds plus the full 200-seed statistics).
 
 ### Paper vs my numbers (Table 1, Shortest Path, mean test regret; lower is better)
